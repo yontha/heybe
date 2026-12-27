@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>multimotor</title>
+<script>
+(()=>{try{const t=localStorage.getItem("multimotor_theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{document.documentElement.dataset.theme="light"}})();
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fff;
+  --fg:#161616;
+  --mute:#777;
+  --line:#ddd;
+  --soft:#f5f5f5;
+  --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23161616' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121212;
+  --fg:#eee;
+  --mute:#999;
+  --line:#333;
+  --soft:#1c1c1c;
+  --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23eeeeee' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 186px;min-height:100vh}
+body.panel-kapali{grid-template-columns:minmax(0,1fr)}
+body.panel-kapali nav{display:none}
+main{width:100%;max-width:740px;margin:0 auto;padding:48px 24px}
+body.panel-kapali main{padding-top:64px}
+nav{border-left:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg)}
+.nav-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 14px 16px 20px;border-bottom:1px solid var(--line);margin-bottom:8px}
+button.mark{font-size:15px;font-weight:700;letter-spacing:.03em;color:var(--fg);border:0;background:transparent;padding:0;line-height:1.2;text-align:left}
+button.mark:hover{opacity:.65}
+button.mark:focus-visible{outline-offset:3px}
+.nav-links{display:flex;flex-direction:column}
+nav .nav-links button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-right:2px solid transparent;color:var(--mute);padding:10px 20px;background:transparent}
+nav .nav-links button:hover{color:var(--fg)}
+nav .nav-links button small{font-size:11px;opacity:.65}
+nav .nav-links button.on{color:var(--fg);border-right-color:var(--fg);font-weight:600}
+.nav-foot{margin-top:auto;padding:12px 14px;border-top:1px solid var(--line)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;background:var(--bg);color:var(--fg);border:1px solid var(--line);flex:0 0 auto}
+.icon-btn:hover{border-color:var(--fg)}
+.icon-btn svg,.theme-btn svg{width:16px;height:16px;display:block;flex:0 0 auto}
+.theme-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.theme-btn:hover{border-color:var(--fg)}
+.fab{position:fixed;top:16px;right:16px;display:none;gap:6px;z-index:20}
+body.panel-kapali .fab{display:flex}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);padding:9px 12px}
+button{cursor:pointer}
+button:hover{border-color:var(--fg)}
+select{
+  appearance:none;
+  -webkit-appearance:none;
+  field-sizing:content;
+  text-align:center;
+  text-align-last:center;
+  padding:9px 30px 9px 14px;
+  background-color:var(--bg);
+  background-image:var(--arrow);
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  background-size:12px 12px;
+  cursor:pointer;
+}
+select:hover{border-color:var(--fg)}
+option{background:var(--bg);color:var(--fg);text-align:left}
+:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+form{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-bottom:14px}
+input{flex:1;min-width:140px}
+textarea{width:100%;flex:1 0 100%;min-height:140px;resize:vertical}
+.swap{display:inline-flex;align-items:center;justify-content:center;width:44px;flex:0 0 44px;padding:0;line-height:1}
+.swap svg{width:16px;height:16px;display:block}
+.gecmis{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 24px}
+.gecmis button{padding:3px 9px;font-size:13px;color:var(--mute);border-color:var(--line)}
+.gecmis button:hover{color:var(--fg)}
+.gecmis .temiz{border:0;text-decoration:underline;padding:3px 4px;margin-left:auto}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);padding:10px 0}
+h2{font-size:24px;margin:8px 0 4px;line-height:1.3}
+h3{font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);margin:24px 0 8px;border-bottom:1px solid var(--line);padding-bottom:3px}
+p{margin:10px 0;white-space:pre-line}
+ol,ul{padding-left:20px}
+li{margin:4px 0}
+a{color:inherit}
+small{color:var(--mute)}
+.mini{width:44px;height:44px;object-fit:cover;vertical-align:middle;margin-right:12px}
+.kapak{max-width:100%;max-height:420px;display:block;margin-top:16px}
+article{max-width:66ch}
+article + article{margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+article p,article li{line-height:1.75}
+article p{margin:0 0 14px}
+.giris{margin-top:18px;font-size:17px}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+ol li{margin-bottom:12px}
+blockquote{border-left:2px solid var(--line);padding-left:12px;margin-top:6px;color:var(--mute)}
+.etiket{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;font-size:14px;background:var(--bg)}
+.rozetlar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.rozet{display:inline-block;padding:3px 9px;font-size:13px;border:1px solid var(--line);background:var(--soft)}
+.rozet.koyu{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+.kutu{background:var(--soft);border:1px solid var(--line);padding:12px 14px;margin:12px 0}
+.zincir{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.zincir .ok{color:var(--mute)}
+.agac{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;line-height:1.6;padding-left:8px;border-left:2px solid var(--line);margin:8px 0}
+.agac .satir{padding:2px 0}
+.ilink{border:0;padding:0;background:transparent;text-decoration:underline;text-underline-offset:3px;display:inline}
+.term{font-style:italic}
+.dis{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);align-items:center}
+.dis a,.dis button{font-size:13px;padding:5px 10px;border:1px solid var(--line);text-decoration:none}
+.dis a:hover,.dis button:hover{border-color:var(--fg)}
+.meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--mute);font-size:14px;margin:4px 0 8px}
+audio{display:block;height:34px;margin-top:8px;max-width:100%}
+.tablo-sar{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+th{background:var(--soft)}
+.grid{columns:3 180px;gap:8px}
+.grid img{width:100%;display:block;margin-bottom:8px}
+.not{display:block;margin-top:10px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){
+  body{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+  nav{position:static;height:auto;border-left:0;border-bottom:1px solid var(--line);overflow:visible}
+  .nav-top{padding:10px 14px;margin:0}
+  .nav-links{flex-direction:row;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  nav .nav-links button{width:auto;flex:0 0 auto;text-align:center;border:0;border-bottom:2px solid transparent;padding:10px 14px;white-space:nowrap}
+  nav .nav-links button small{display:none}
+  nav .nav-links button.on{border-right-color:transparent;border-bottom-color:var(--fg)}
+  .nav-foot{margin-top:0;padding:8px 14px;display:flex;justify-content:flex-start}
+  .theme-btn{width:auto;padding:6px 12px}
+  main{padding:24px 16px}
+  body.panel-kapali main{padding:64px 16px 24px}
+  .fab{top:12px;right:12px}
+}
+</style>
+</head>
+<body>
+<div class="fab">
+  <button type="button" id="themeFab" class="icon-btn" aria-label="Temayı değiştir" title="Temayı değiştir"></button>
+  <button type="button" id="navOpen" class="icon-btn" aria-label="Paneli aç" aria-expanded="false" title="Paneli aç">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="2.5" width="12" height="11" rx="1"/>
+      <path d="M10 2.5v11M7 5.5 4.5 8 7 10.5"/>
+    </svg>
+  </button>
+</div>
+<main>
+  <form id="f">
+    <input id="q" aria-label="Arama" autocomplete="off">
+    <textarea id="text" aria-label="Çevrilecek metin" placeholder="Çevrilecek metni yaz" hidden></textarea>
+    <select id="from" aria-label="Kaynak dil">
+      <option value="tr">Türkçe</option>
+      <option value="en">İngilizce</option>
+      <option value="de">Almanca</option>
+    </select>
+    <button type="button" id="swap" class="swap" title="Dilleri değiştir" aria-label="Dilleri değiştir" hidden>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 5.5H13.5M11 3.5L13.5 5.5L11 7.5"/>
+        <path d="M13.5 10.5H2.5M5 8.5L2.5 10.5L5 12.5"/>
+      </svg>
+    </button>
+    <select id="to" aria-label="Hedef dil" hidden>
+      <option value="en">İngilizce</option>
+      <option value="tr">Türkçe</option>
+      <option value="de">Almanca</option>
+    </select>
+    <select id="cins" aria-label="Cinsiyet filtresi (rastgele ad)" hidden>
+      <option value="all">Tümü</option>
+      <option value="male">Erkek</option>
+      <option value="female">Kadın</option>
+      <option value="unisex">Uniseks</option>
+    </select>
+    <button type="button" id="rand" hidden>Rastgele</button>
+    <button id="go">Ara</button>
+  </form>
+  <div id="hist" class="gecmis" hidden></div>
+  <div id="out" aria-live="polite"></div>
+</main>
+<nav id="side" aria-label="Bölümler">
+  <div class="nav-top">
+    <button type="button" id="home" class="mark" title="Başa dön ve geçmişi temizle" aria-label="multimotor, başa dön ve geçmişi temizle">multimotor</button>
+    <button type="button" id="navClose" class="icon-btn" aria-label="Paneli kapat" aria-expanded="true" title="Paneli kapat">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="2.5" width="12" height="11" rx="1"/>
+        <path d="M10 2.5v11M4.5 5.5 7 8l-2.5 2.5"/>
+      </svg>
+    </button>
+  </div>
+  <div class="nav-links">
+    <button type="button" data-m="ara">Ara <small>1</small></button>
+    <button type="button" data-m="resim">Resim <small>2</small></button>
+    <button type="button" data-m="ceviri">Çeviri <small>3</small></button>
+    <button type="button" data-m="tdk">TDK <small>4</small></button>
+    <button type="button" data-m="koken">Köken <small>5</small></button>
+    <button type="button" data-m="adlar">Adlar <small>6</small></button>
+  </div>
+  <div class="nav-foot">
+    <button type="button" id="themeBtn" class="theme-btn" aria-label="Temayı değiştir" title="Temayı değiştir"></button>
+  </div>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>{try{const p=new URL(u,location.origin);return /^https?:$/.test(p.protocol)?p.href:"#"}catch{return "#"}};
+const json=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
+const trLow=s=>String(s||"").trim().toLocaleLowerCase("tr");
+const trCap=s=>String(s||"").trim().split(/(\s+|-)/).map(p=>!p||/^\s+$/.test(p)||p==="-"?p:p[0].toLocaleUpperCase("tr")+p.slice(1).toLocaleLowerCase("tr")).join("");
+
+/* ---- Tema ---- */
+const THEME_KEY="multimotor_theme";
+const SUN_SVG='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>';
+const MOON_SVG='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 10.2A5.5 5.5 0 0 1 5.8 2.5a5.5 5.5 0 1 0 7.7 7.7Z"/></svg>';
+function syncThemeUi(){
+  const dark=document.documentElement.dataset.theme==="dark";
+  const label=dark?"Açık tema":"Karanlık tema";
+  const icon=dark?SUN_SVG:MOON_SVG;
+  $("themeBtn").innerHTML=`${icon}<span>${label}</span>`;
+  $("themeBtn").title=label;$("themeBtn").setAttribute("aria-label",label);
+  $("themeFab").innerHTML=icon;
+  $("themeFab").title=label;$("themeFab").setAttribute("aria-label",label);
+}
+function setTheme(t,persist=true){
+  document.documentElement.dataset.theme=t;
+  if(persist){try{localStorage.setItem(THEME_KEY,t)}catch{}}
+  syncThemeUi();
+}
+function toggleTheme(){
+  setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true);
+}
+$("themeBtn").onclick=toggleTheme;
+$("themeFab").onclick=toggleTheme;
+try{
+  matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>{
+    let saved=null;
+    try{saved=localStorage.getItem(THEME_KEY)}catch{}
+    if(!saved)setTheme(e.matches?"dark":"light",false);
+  });
+}catch{}
+syncThemeUi();
+
+/* ---- Panel aç/kapat ---- */
+const PANEL_KEY="multimotor_panel_kapali";
+function setPanelClosed(closed,focusBtn=false){
+  document.body.classList.toggle("panel-kapali",closed);
+  $("navClose").setAttribute("aria-expanded",String(!closed));
+  $("navOpen").setAttribute("aria-expanded",String(!closed));
+  try{localStorage.setItem(PANEL_KEY,closed?"1":"0")}catch{}
+  if(focusBtn)(closed?$("navOpen"):$("navClose")).focus();
+}
+$("navClose").onclick=()=>setPanelClosed(true,true);
+$("navOpen").onclick=()=>setPanelClosed(false,true);
+try{if(localStorage.getItem(PANEL_KEY)==="1")setPanelClosed(true)}catch{}
+
+const MODES=["ara","resim","ceviri","tdk","koken","adlar"];
+const MODE_LABEL={ara:"Ara",resim:"Resim",ceviri:"Çeviri",tdk:"TDK",koken:"Köken",adlar:"Adlar"};
+const PLACEHOLDER={
+  ara:"Wikipedia'da ara",
+  resim:"Resim ara",
+  tdk:"TDK'da kelime ara",
+  koken:"Köken ara",
+  adlar:"Kişi adı ara"
+};
+
+const LANG_TR={
+  "ottoman turkish":"Osmanlı Türkçesi",
+  "old anatolian turkish":"Eski Anadolu Türkçesi",
+  "old turkic":"Eski Türkçe",
+  "proto-turkic":"Ana Türkçe",
+  "middle turkic":"Orta Türkçe",
+  "karakhanid":"Karahanlıca",
+  "chagatai":"Çağatayca",
+  "turkic languages":"Türk dilleri",
+  "turkish":"Türkçe",
+  "arabic":"Arapça",
+  "classical arabic":"Klasik Arapça",
+  "persian":"Farsça",
+  "classical persian":"Klasik Farsça",
+  "middle persian":"Orta Farsça",
+  "old persian":"Eski Farsça",
+  "iranian languages":"İran dilleri",
+  "indo-iranian languages":"Hint-İran dilleri",
+  "french":"Fransızca",
+  "middle french":"Orta Fransızca",
+  "old french":"Eski Fransızca",
+  "italian":"İtalyanca",
+  "english":"İngilizce",
+  "german":"Almanca",
+  "spanish":"İspanyolca",
+  "portuguese":"Portekizce",
+  "latin":"Latince",
+  "late latin":"Geç Latince",
+  "medieval latin":"Ortaçağ Latincesi",
+  "vulgar latin":"Halk Latincesi",
+  "ancient greek":"Eski Yunanca",
+  "byzantine greek":"Bizans Yunancası",
+  "greek":"Yunanca",
+  "hellenic languages":"Helen dilleri",
+  "russian":"Rusça",
+  "slavic languages":"Slav dilleri",
+  "bulgarian":"Bulgarca",
+  "serbo-croatian":"Sırp-Hırvatça",
+  "armenian":"Ermenice",
+  "old armenian":"Eski Ermenice",
+  "armenian languages":"Ermeni dilleri",
+  "georgian":"Gürcüce",
+  "kurdish":"Kürtçe",
+  "northern kurdish":"Kurmanci",
+  "central kurdish":"Sorani",
+  "hebrew":"İbranice",
+  "biblical hebrew":"Kitabi İbranice",
+  "aramaic":"Aramice",
+  "classical syriac":"Süryanice",
+  "syriac":"Süryanice",
+  "akkadian":"Akatça",
+  "sumerian":"Sümerce",
+  "semitic languages":"Sami dilleri",
+  "afroasiatic languages":"Afro-Asyatik diller",
+  "mongolian":"Moğolca",
+  "middle mongol":"Orta Moğolca",
+  "mongolic languages":"Moğol dilleri",
+  "sanskrit":"Sanskritçe",
+  "hindi":"Hintçe",
+  "chinese":"Çince",
+  "middle chinese":"Orta Çince",
+  "hungarian":"Macarca",
+  "romanian":"Rumence",
+  "albanian":"Arnavutça",
+  "nahuatl":"Aztekçe (Nahuatl)",
+  "romance languages":"Roman dilleri",
+  "germanic languages":"Cermen dilleri",
+  "indo-european languages":"Hint-Avrupa dilleri",
+  "northwest caucasian languages":"Kuzeybatı Kafkas dilleri",
+  "east circassian":"Doğu Çerkesçesi",
+  "west circassian":"Batı Çerkesçesi",
+  "place names":"Yer adları"
+};
+const langTr=s=>LANG_TR[String(s||"").trim().toLowerCase()]||String(s||"").trim();
+
+const out=$("out"),histEl=$("hist");
+let mode="ara",run=0;
+const say=t=>out.innerHTML=`<small>${t}</small>`;
+
+/* ---- Geçmiş ---- */
+const HIST_KEY="multimotor_hist";
+const loadHist=()=>{try{const a=JSON.parse(localStorage.getItem(HIST_KEY)||"[]");return Array.isArray(a)?a:[]}catch{return[]}};
+const saveHist=a=>{try{localStorage.setItem(HIST_KEY,JSON.stringify(a.slice(0,14)))}catch{}};
+function clearHist(){
+  try{localStorage.removeItem(HIST_KEY);localStorage.removeItem("bilgi_hist_v2")}catch{}
+  renderHist();
+}
+function pushHist(m,q){
+  if(m==="ceviri"||!q||q.length>80)return;
+  const a=loadHist().filter(x=>!(x.m===m&&trLow(x.q)===trLow(q)));
+  a.unshift({m,q});
+  saveHist(a);
+  renderHist();
+}
+function renderHist(){
+  const a=loadHist();
+  if(!a.length||mode==="ceviri"){histEl.hidden=true;return}
+  histEl.hidden=false;
+  histEl.innerHTML=a.slice(0,8).map(x=>`<button type="button" data-nav="${esc(x.m)}" data-w="${esc(x.q)}">${esc(x.q)} <small>${esc(MODE_LABEL[x.m]||x.m)}</small></button>`).join("")+`<button type="button" class="temiz" id="hclear">temizle</button>`;
+  const c=$("hclear");
+  if(c)c.onclick=clearHist;
+}
+
+/* ---- Görünüm / Hash ---- */
+function setHash(m,v,replace=false){
+  if(m==="ceviri"&&v.length>200)return;
+  const h=v?`#${m}/${encodeURIComponent(v)}`:`#${m}`;
+  if(location.hash===h)return;
+  try{history[replace?"replaceState":"pushState"](null,"",h)}catch{}
+}
+function show(m,keepHash=false){
+  if(!MODES.includes(m))m="ara";
+  mode=m;run++;
+  const c=m==="ceviri";
+  document.querySelectorAll("nav .nav-links button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  $("q").hidden=c;
+  $("text").hidden=!c;
+  $("to").hidden=!c;
+  $("swap").hidden=!c;
+  $("from").hidden=!(m==="ara"||c);
+  $("cins").hidden=m!=="adlar";
+  $("rand").hidden=!(m==="koken"||m==="adlar");
+  $("go").textContent=c?"Çevir":"Ara";
+  $("q").placeholder=PLACEHOLDER[m]||"";
+  out.innerHTML="";
+  renderHist();
+  if(!keepHash)setHash(m,"",true);
+}
+document.querySelectorAll("nav .nav-links button").forEach(b=>b.onclick=()=>{
+  const next=b.dataset.m;
+  show(next);
+  if(next!=="ceviri"&&$("q").value.trim())go();
+});
+
+$("home").onclick=()=>{
+  clearHist();
+  $("q").value="";
+  $("text").value="";
+  $("from").value="tr";
+  $("to").value="en";
+  $("cins").value="all";
+  show("ara");
+  $("q").focus();
+};
+
+$("swap").onclick=()=>{
+  const f=$("from").value,t=$("to").value;
+  $("from").value=t;$("to").value=f;
+};
+
+/* ---- Delegated click handler ---- */
+document.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-w]");
+  if(!btn||(!out.contains(btn)&&!histEl.contains(btn)))return;
+  const targetMode=btn.dataset.nav||mode;
+  const w=btn.dataset.w;
+  if(!w)return;
+  if(targetMode!==mode)show(targetMode,true);
+  $("q").value=w;
+  go();
+});
+
+/* ---- Klavye kısayolları ---- */
+document.addEventListener("keydown",e=>{
+  const tag=document.activeElement?.tagName;
+  if(e.key==="/"&&tag!=="INPUT"&&tag!=="TEXTAREA"){
+    e.preventDefault();
+    $(mode==="ceviri"?"text":"q").focus();
+  }else if(e.altKey&&/^[1-6]$/.test(e.key)){
+    e.preventDefault();
+    const m=MODES[+e.key-1];
+    show(m);
+    $(m==="ceviri"?"text":"q").focus();
+  }else if(e.key==="Escape"&&(tag==="INPUT"||tag==="TEXTAREA")){
+    document.activeElement.blur();
+  }
+});
+
+/* ---- API yardımcıları ---- */
+const wiki=(lang,p)=>json(`https://${lang}.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&${p}`);
+const wiktJson=(lang,p)=>json(`https://${lang}.wiktionary.org/w/api.php?origin=*&format=json&formatversion=2&${p}`);
+const tdkFetch=async q=>{try{const d=await json("/api/tdk?q="+encodeURIComponent(trLow(q)));return Array.isArray(d)?d:null}catch{return null}};
+
+async function wiktParse(lang,title){
+  try{
+    const d=await wiktJson(lang,"action=parse&prop=text|categories|displaytitle&redirects=1&page="+encodeURIComponent(title));
+    if(d.error||!d.parse)return null;
+    return d.parse;
+  }catch{return null}
+}
+async function wiktSearch(lang,q,limit=10){
+  try{
+    const d=await wiktJson(lang,`action=query&list=search&srlimit=${limit}&srsearch=${encodeURIComponent(q)}`);
+    return d.query?.search?.map(x=>x.title)||[];
+  }catch{return[]}
+}
+
+/* ---- Wikipedia metin parçalayıcı ---- */
+function paragraf(t){
+  return t.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{
+    const alt=x.match(/^=+\s*(.+?)\s*=+$/);if(alt)return `<h3>${esc(alt[1])}</h3>`;
+    const c=x.split(/(?<=[a-zçğıöşü)]{2}[.!?])\s+(?=[A-ZÇĞİÖŞÜ])/),g=[];
+    for(let i=0;i<c.length;i+=3)g.push(`<p>${esc(c.slice(i,i+3).join(" "))}</p>`);
+    return g.join("");
+  }).join("");
+}
+
+/* ---- Wiktionary HTML güvenli ayrıştırıcı ---- */
+function getHeading(el){
+  if(/^H[2-5]$/.test(el.tagName))return {level:+el.tagName[1],text:el.textContent.replace(/\[[^\]]*\]/g,"").trim(),id:el.id||""};
+  if(el.classList?.contains("mw-heading")){
+    const h=el.querySelector(":scope > h2, :scope > h3, :scope > h4, :scope > h5");
+    if(h)return {level:+h.tagName[1],text:h.textContent.replace(/\[[^\]]*\]/g,"").trim(),id:h.id||""};
+  }
+  return null;
+}
+
+function safeWikiInline(node,navMode){
+  if(node.nodeType===3)return esc(node.nodeValue);
+  if(node.nodeType!==1)return "";
+  const tag=node.tagName;
+  if(tag==="STYLE"||tag==="SCRIPT"||node.matches(".mw-editsection,sup.reference,.reference,.noprint,.HQToggle"))return "";
+  const inner=[...node.childNodes].map(n=>safeWikiInline(n,navMode)).join("");
+  if(tag==="A"){
+    const href=node.getAttribute("href")||"";
+    const m=href.match(/^\/wiki\/([^#?]+)(?:#([^?]+))?/);
+    if(m){
+      let title="";
+      try{title=decodeURIComponent(m[1]).replace(/_/g," ")}catch{title=""}
+      const hash=(m[2]||"").toLowerCase();
+      if(title&&!title.includes(":")&&(!hash||hash==="turkish"||hash==="türkçe")){
+        return `<button type="button" class="ilink" data-nav="${esc(navMode)}" data-w="${esc(title)}">${inner}</button>`;
+      }
+      return `<span class="term">${inner}</span>`;
+    }
+    return inner;
+  }
+  if(["B","STRONG","I","EM","SMALL","CODE","SUP","SUB"].includes(tag))return `<${tag.toLowerCase()}>${inner}</${tag.toLowerCase()}>`;
+  if(tag==="BR")return "<br>";
+  if(tag==="SPAN"){
+    const lang=node.getAttribute("lang")||"";
+    const dir=node.getAttribute("dir")||"";
+    const attrs=(/^[a-zA-Z0-9-]+$/.test(lang)?` lang="${lang}"`:"")+(/^(rtl|ltr)$/.test(dir)?` dir="${dir}"`:"");
+    return attrs?`<span${attrs}>${inner}</span>`:inner;
+  }
+  return inner;
+}
+
+function extractWordLinks(nodes){
+  const seen=new Set(),list=[];
+  for(const el of nodes){
+    el.querySelectorAll?.("a[href^='/wiki/']").forEach(a=>{
+      const href=a.getAttribute("href")||"";
+      const m=href.match(/^\/wiki\/([^#?]+)/);
+      if(!m||/redlink=1/.test(href))return;
+      let w="";
+      try{w=decodeURIComponent(m[1]).replace(/_/g," ").trim()}catch{return}
+      if(!w||w.includes(":")||w.length<2)return;
+      const k=trLow(w);
+      if(seen.has(k))return;
+      seen.add(k);list.push(w);
+    });
+  }
+  return list;
+}
+
+function extractTableHtml(tbl){
+  const rows=[...tbl.querySelectorAll("tr")];
+  if(!rows.length)return "";
+  return `<div class="tablo-sar"><table>`+rows.map(r=>"<tr>"+[...r.children].filter(c=>c.tagName==="TH"||c.tagName==="TD").map(c=>{
+    const t=c.tagName.toLowerCase();
+    const cs=c.getAttribute("colspan"),rs=c.getAttribute("rowspan");
+    const attr=(cs&&/^\d+$/.test(cs)?` colspan="${cs}"`:"")+(rs&&/^\d+$/.test(rs)?` rowspan="${rs}"`:"");
+    return `<${t}${attr}>${esc(c.textContent.replace(/\s+/g," ").trim())}</${t}>`;
+  }).join("")+"</tr>").join("")+"</table></div>";
+}
+
+function parseWiktionary(parsed,langNames,navMode){
+  if(!parsed?.text)return null;
+  const doc=new DOMParser().parseFromString(parsed.text,"text/html");
+  const root=doc.querySelector(".mw-parser-output")||doc.body;
+  const cats=(parsed.categories||[]).map(c=>(c.category||c["*"]||"").replace(/_/g," "));
+  const seeAlso=extractWordLinks([...root.querySelectorAll(".disambig-see-also,.disambig-see-also-2")]);
+  const targets=langNames.map(x=>x.toLocaleLowerCase("en"));
+
+  let inLang=false,foundLang=false,cur=null;
+  const sections=[];
+  for(const el of root.children){
+    const h=getHeading(el);
+    if(h&&h.level===2){
+      const tEn=h.text.toLocaleLowerCase("en"),tTr=h.text.toLocaleLowerCase("tr");
+      inLang=targets.includes(tEn)||targets.includes(tTr);
+      if(inLang)foundLang=true;
+      cur=null;
+      continue;
+    }
+    if(!inLang)continue;
+    if(h&&h.level>=3){
+      cur={title:h.text,level:h.level,nodes:[]};
+      sections.push(cur);
+      continue;
+    }
+    if(!cur){cur={title:"",level:3,nodes:[]};sections.push(cur)}
+    cur.nodes.push(el);
+  }
+  if(!foundLang)return null;
+
+  const out={
+    title:parsed.title,
+    cats,
+    seeAlso,
+    etyms:[],
+    treeLines:[],
+    pronLines:[],
+    audios:[],
+    defs:[],
+    properDefs:[],
+    derived:[],
+    related:[],
+    alt:[],
+    desc:[],
+    syn:[],
+    ant:[],
+    tables:[]
+  };
+
+  const posRe=/^(proper noun|noun|verb|adjective|adverb|postposition|interjection|pronoun|conjunction|numeral|particle|suffix|prefix|özel ad|ad|isim|eylem|fiil|sıfat|belirteç|zarf|ilgeç|edat|ünlem|zamir|bağlaç|sayı|anlam|açıklamalar)$/i;
+  const properRe=/^(proper noun|özel ad)$/i;
+
+  for(const s of sections){
+    const t=s.title.trim();
+    if(/^(etymology|köken)(?:\s+\d+)?$/i.test(t)){
+      const paras=[];
+      for(const el of s.nodes){
+        if(el.matches?.(".etymology-tree")||el.querySelector?.(".etymology-tree")){
+          const box=el.matches(".etymology-tree")?el:el.querySelector(".etymology-tree");
+          box.querySelectorAll("li, .etytree-row, tr").forEach(li=>{
+            const txt=li.textContent.replace(/\s+/g," ").trim();
+            if(txt&&!out.treeLines.includes(txt))out.treeLines.push(txt);
+          });
+          continue;
+        }
+        if(el.tagName==="P"||el.tagName==="UL"){
+          const html=safeWikiInline(el,navMode).trim();
+          if(html)paras.push(el.tagName==="UL"?`<ul>${html}</ul>`:`<p>${html}</p>`);
+        }
+      }
+      if(paras.length)out.etyms.push({title:t,html:paras.join("")});
+    }else if(/^(pronunciation|söyleniş|telaffuz)$/i.test(t)){
+      for(const el of s.nodes){
+        el.querySelectorAll?.("source").forEach(src=>{
+          let u=src.getAttribute("src")||"";
+          if(u.startsWith("//"))u="https:"+u;
+          if(/^https:\/\//.test(u)&&!out.audios.includes(u))out.audios.push(u);
+        });
+        const items=el.tagName==="UL"?[...el.querySelectorAll(":scope > li")]:[el];
+        items.forEach(it=>{
+          const cl=it.cloneNode(true);
+          cl.querySelectorAll("audio,.audiometa,.mw-editsection,style,script,sup.reference").forEach(x=>x.remove());
+          const txt=cl.textContent.replace(/\(key\)/gi,"").replace(/\s+/g," ").trim();
+          if(txt&&!/^Audio:/i.test(txt)&&!out.pronLines.includes(txt))out.pronLines.push(txt);
+        });
+      }
+    }else if(posRe.test(t)){
+      const defs=[];
+      const isProper=properRe.test(t);
+      for(const el of s.nodes){
+        if(el.tagName==="OL"){
+          [...el.querySelectorAll(":scope > li")].forEach(li=>{
+            const cl=li.cloneNode(true);
+            cl.querySelectorAll("ul,dl,.citation-whole,.HQToggle,sup.reference").forEach(x=>x.remove());
+            const txt=safeWikiInline(cl,navMode).replace(/\s+/g," ").trim();
+            if(txt)defs.push(txt);
+          });
+        }else if(el.tagName==="P"&&/^açıklamalar$/i.test(t)){
+          const txt=safeWikiInline(el,navMode).replace(/\s+/g," ").trim();
+          if(txt)defs.push(txt);
+        }
+      }
+      if(defs.length){
+        out.defs.push({pos:t,items:defs});
+        if(isProper)out.properDefs.push(...defs);
+      }
+    }else if(/^(derived terms|türetilmiş|türemiş|türev)/i.test(t)){
+      out.derived.push(...extractWordLinks(s.nodes));
+    }else if(/^(related terms|ilgili|benzer adlar)/i.test(t)){
+      out.related.push(...extractWordLinks(s.nodes));
+    }else if(/^(alternative forms|alternatif|yazılışlar|değişke)/i.test(t)){
+      out.alt.push(...extractWordLinks(s.nodes));
+    }else if(/^(descendants|alt diller)/i.test(t)){
+      out.desc.push(...extractWordLinks(s.nodes));
+    }else if(/^(synonyms|eş anlamlı)/i.test(t)){
+      out.syn.push(...extractWordLinks(s.nodes));
+    }else if(/^(antonyms|zıt anlamlı)/i.test(t)){
+      out.ant.push(...extractWordLinks(s.nodes));
+    }else if(/^(declension|conjugation|çekim|çekimlenme)/i.test(t)){
+      for(const el of s.nodes){
+        const tbl=el.tagName==="TABLE"?el:el.querySelector?.("table");
+        if(tbl&&tbl.querySelectorAll("tr").length<=25)out.tables.push({title:t,html:extractTableHtml(tbl)});
+      }
+    }
+  }
+  const uniq=a=>[...new Set(a)];
+  out.derived=uniq(out.derived);out.related=uniq(out.related);out.alt=uniq(out.alt);
+  out.desc=uniq(out.desc);out.syn=uniq(out.syn);out.ant=uniq(out.ant);
+  return out;
+}
+
+function analyzeCats(cats){
+  const inherited=[],borrowed=[],derived=[],calques=[],roots=[],genders=[],nameOrigins=[],notes=[];
+  const add=(arr,v)=>{v=String(v||"").trim();if(v&&!arr.includes(v))arr.push(v)};
+  for(const c of cats){
+    let m;
+    if((m=c.match(/^Turkish terms inherited from (.+)$/i)))add(inherited,langTr(m[1]));
+    else if((m=c.match(/^Turkish (?:learned |semi-learned |unadapted |orthographic )?(?:terms borrowed|borrowings) from (.+)$/i)))add(borrowed,langTr(m[1]));
+    else if((m=c.match(/^Turkish terms derived from the (.+?) root (.+)$/i)))add(roots,`${langTr(m[1])} kök: ${m[2]}`);
+    else if((m=c.match(/^Turkish terms derived from (.+)$/i)))add(derived,langTr(m[1]));
+    else if((m=c.match(/^Turkish calques from (.+)$/i)))add(calques,langTr(m[1]));
+    else if(/^Turkish male given names$/i.test(c))add(genders,"Erkek");
+    else if(/^Turkish female given names$/i.test(c))add(genders,"Kadın");
+    else if(/^Turkish unisex given names$/i.test(c))add(genders,"Uniseks");
+    else if((m=c.match(/^Turkish (?:male |female |unisex )?given names from (.+)$/i)))add(nameOrigins,langTr(m[1]));
+    else if(/^Turkish doublets$/i.test(c))add(notes,"İkiz kelime");
+    else if(/^Turkish compound terms$/i.test(c))add(notes,"Birleşik kelime");
+    else if(/^Turkish onomatopoeias$/i.test(c))add(notes,"Yansıma");
+    else if(/^Turkish diminutives of (male|female) given names$/i.test(c))add(notes,"Küçültme adı");
+  }
+  const chain=["Türkçe",...inherited,...borrowed,...derived.filter(l=>!inherited.includes(l)&&!borrowed.includes(l))];
+  const isGiven=cats.some(c=>/Turkish (?:male |female |unisex )?given names/i.test(c));
+  return {inherited,borrowed,derived,calques,roots,genders,nameOrigins,notes,chain:[...new Set(chain)],isGiven};
+}
+
+const pillList=(title,items,navMode,limit=28)=>items.length
+  ?`<h3>${esc(title)}</h3><div>${items.slice(0,limit).map(w=>`<button type="button" class="etiket" data-nav="${esc(navMode)}" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>`:"";
+
+function extLinks(q,modeCtx){
+  const low=trLow(q),cap=trCap(q);
+  const items=[
+    `<a href="https://www.nisanyansozluk.com/kelime/${encodeURIComponent(low)}" target="_blank" rel="noopener">Nişanyan Sözlük ↗</a>`,
+    `<a href="https://www.nisanyanadlar.com/isim/${encodeURIComponent(cap)}" target="_blank" rel="noopener">Nişanyan Adlar ↗</a>`,
+    `<a href="https://ozel.sozluk.gov.tr/" target="_blank" rel="noopener">TDK Özel Sözlükler ↗</a>`,
+    `<a href="https://tr.wiktionary.org/wiki/${encodeURIComponent(modeCtx==="adlar"?cap:low)}" target="_blank" rel="noopener">Vikisözlük (TR) ↗</a>`,
+    `<a href="https://en.wiktionary.org/wiki/${encodeURIComponent(modeCtx==="adlar"?cap:low)}" target="_blank" rel="noopener">Wiktionary (EN) ↗</a>`
+  ];
+  const jumps=modeCtx==="adlar"
+    ?`<button type="button" data-nav="koken" data-w="${esc(low)}">Köken</button><button type="button" data-nav="tdk" data-w="${esc(low)}">TDK</button>`
+    :`<button type="button" data-nav="tdk" data-w="${esc(low)}">TDK</button><button type="button" data-nav="adlar" data-w="${esc(cap)}">Adlar</button><button type="button" data-nav="ara" data-w="${esc(cap)}">Wikipedia</button>`;
+  return `<div class="dis">${jumps}${items.join("")}</div>`;
+}
+
+function renderTdkSummary(tdk){
+  if(!tdk?.length)return "";
+  const m=tdk[0];
+  const first=(m.anlamlarListe||[]).slice(0,3).map(a=>`<li>${esc(a.anlam)}</li>`).join("");
+  return `<h3>TDK özeti${m.lisan?` · ${esc(m.lisan)}`:""}</h3><ol>${first}</ol>`;
+}
+
+/* ---- Rastgele kayıt (Wiktionary kategorileri) ---- */
+const TR_LETTERS="abcçdefgğhıijklmnoöprsştuüvyz";
+const ETYM_CATS=[
+  "Category:Turkish_terms_inherited_from_Ottoman_Turkish",
+  "Category:Turkish_terms_derived_from_Old_Turkic",
+  "Category:Turkish_terms_derived_from_Arabic",
+  "Category:Turkish_terms_derived_from_Persian",
+  "Category:Turkish_terms_derived_from_Ancient_Greek",
+  "Category:Turkish_terms_derived_from_Italian",
+  "Category:Turkish_terms_derived_from_French"
+];
+async function pickRandomMember(catTitle){
+  const ch=TR_LETTERS[Math.floor(Math.random()*TR_LETTERS.length)];
+  const base=`action=query&list=categorymembers&cmnamespace=0&cmlimit=40&cmtitle=${encodeURIComponent(catTitle)}`;
+  let d=await wiktJson("en",`${base}&cmsort=sortkey&cmstartsortkeyprefix=${encodeURIComponent(ch)}`);
+  let list=(d.query?.categorymembers||[]).map(x=>x.title).filter(t=>!t.includes(":")&&t.length>=2);
+  if(!list.length){
+    d=await wiktJson("en",base);
+    list=(d.query?.categorymembers||[]).map(x=>x.title).filter(t=>!t.includes(":")&&t.length>=2);
+  }
+  const single=list.filter(t=>!t.includes(" "));
+  const pool=single.length?single:list;
+  return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+}
+$("rand").onclick=async()=>{
+  const mine=++run;
+  say("Rastgele seçiliyor…");
+  try{
+    let w=null;
+    if(mode==="adlar"){
+      const g=$("cins").value;
+      const cat=g==="male"?"Category:Turkish_male_given_names":g==="female"?"Category:Turkish_female_given_names":g==="unisex"?"Category:Turkish_unisex_given_names":"Category:Turkish_given_names";
+      w=await pickRandomMember(cat);
+    }else{
+      const cat=ETYM_CATS[Math.floor(Math.random()*ETYM_CATS.length)];
+      w=await pickRandomMember(cat);
+    }
+    if(mine!==run)return;
+    if(!w)return say("Rastgele kayıt alınamadı. Tekrar dene.");
+    $("q").value=w;
+    go();
+  }catch{if(mine===run)say("Rastgele kayıt alınamadı. Tekrar dene.")}
+};
+
+/* ---- Aksiyonlar ---- */
+const actions={
+  async ara(q,mine){
+    const lang=$("from").value;
+    const r=((await wiki(lang,"generator=search&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=600&gsrsearch="+encodeURIComponent(q))).query?.pages||[]).sort((a,b)=>a.index-b.index);
+    if(mine!==run)return;
+    if(!r.length)return say("Sonuç yok.");
+    out.innerHTML=r.map(x=>`<button class="item">${x.thumbnail?`<img class="mini" src="${esc(safeUrl(x.thumbnail.source))}" alt="">`:""}${esc(x.title)}</button>`).join("");
+    [...out.children].forEach((b,i)=>b.onclick=async()=>{
+      const m=++run;say("Yükleniyor…");
+      try{
+        const p=(await wiki(lang,"prop=extracts|info|description&inprop=url&explaintext=1&exsectionformat=wiki&titles="+encodeURIComponent(r[i].title))).query.pages[0];
+        if(m!==run)return;
+        setHash("ara",p.title,false);
+        pushHist("ara",p.title);
+        const bol=(p.extract||"").split(/^==(?!=)\s*(.+?)\s*==\s*$/m),giris=bol[0].trim();
+        let h=`<article><h2>${esc(p.title)}</h2><small>${esc(p.description||"")}</small>${r[i].thumbnail?`<img class="kapak" src="${esc(safeUrl(r[i].thumbnail.source))}" alt="${esc(p.title)}">`:""}<div class="giris">${paragraf(giris)}</div>`;
+        for(let k=1;k<bol.length;k+=2){
+          if(/^(Kaynakça|Dış bağlantılar|Ayrıca bakınız|Notlar|References|External links|See also)$/.test(bol[k])||!bol[k+1].trim())continue;
+          h+=`<details><summary>${esc(bol[k])}</summary>${paragraf(bol[k+1])}</details>`;
+        }
+        out.innerHTML=h+`<div class="dis"><button type="button" id="send">Girişi çeviriye gönder</button><a href="${esc(safeUrl(p.fullurl))}" target="_blank" rel="noopener">Wikipedia'da aç ↗</a></div></article>`;
+        $("send").onclick=()=>{show("ceviri");$("text").value=giris.slice(0,1500)};
+      }catch{if(m===run)say("Makale alınamadı. Tekrar dene.")}
+    });
+  },
+  async resim(q,mine){
+    const d=await json("https://commons.wikimedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&generator=search&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url&iiurlwidth=400&gsrsearch="+encodeURIComponent("filetype:bitmap "+q));
+    if(mine!==run)return;
+    const r=d.query?.pages||[];
+    if(!r.length)return say("Resim bulunamadı. İngilizce bir kelime dene.");
+    out.innerHTML='<div class="grid">'+r.map(p=>{const i=p.imageinfo[0];return `<a href="${esc(safeUrl(i.descriptionurl))}" target="_blank" rel="noopener"><img src="${esc(safeUrl(i.thumburl))}" alt="${esc(p.title.replace("File:",""))}" loading="lazy"></a>`}).join("")+"</div>";
+  },
+  async ceviri(text,mine){
+    const from=$("from").value,to=$("to").value,t=text.slice(0,1500);
+    if(from===to)return say("İki farklı dil seç.");
+    const d=await json(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&hl=tr&dt=t&dt=bd&dt=md&dt=ex&q=${encodeURIComponent(t)}`);
+    if(mine!==run)return;
+    const plain=x=>esc(String(x).replace(/<[^>]*>/g,""));
+    const translated=(d[0]||[]).map(x=>x[0]||"").join("");
+    let h=`<h2>${esc(translated)}</h2>`;
+    for(const [tur,,list] of d[1]||[])h+=`<h3>${esc(tur)}</h3><ul>`+list.slice(0,8).map(([w,back])=>`<li><b>${esc(w)}</b> <small>${esc((back||[]).slice(0,4).join(", "))}</small></li>`).join("")+"</ul>";
+    for(const [tur,list] of d[12]||[])h+=`<h3>Tanım: ${esc(tur)}</h3><ol>`+list.slice(0,4).map(x=>`<li>${plain(x[0])}${x[2]?`<small> ${plain(x[2])}</small>`:""}</li>`).join("")+"</ol>";
+    const ex=d[13]?.[0]||[];
+    if(ex.length)h+="<h3>Örnek cümleler</h3><ul>"+ex.slice(0,5).map(x=>`<li>${plain(x[0])}</li>`).join("")+"</ul>";
+    out.innerHTML=h+(text.length>1500?"<small>İlk 1500 karakter çevrildi.</small>":"");
+    if(!t.includes(" ")&&translated.trim()){
+      forms(t.toLocaleLowerCase(from),from,mine);
+      forms(translated.trim().toLocaleLowerCase(to),to,mine);
+    }
+  },
+  async tdk(q,mine){
+    const d=await tdkFetch(q);
+    if(mine!==run)return;
+    if(!d)return say("Bu kelime TDK'da bulunamadı.");
+    const ara=w=>`<button type="button" class="etiket" data-w="${esc(w)}">${esc(w)}</button>`;
+    out.innerHTML=d.map(m=>{
+      const bir=(m.birlesikler||"").split(",").map(x=>x.trim()).filter(Boolean),ata=m.atasozu||[];
+      return `<article><h2>${esc(m.madde)}${m.taki?`, -${esc(m.taki)}`:""}</h2><small>${esc([m.telaffuz,m.lisan].filter(Boolean).join(" | "))}</small><ol>`+
+      (m.anlamlarListe||[]).map(a=>`<li><small>${esc((a.ozelliklerListe||[]).map(o=>o.tam_adi).join(", "))} </small>${esc(a.anlam)}`+
+        (a.orneklerListe||[]).map(o=>`<blockquote>${esc(o.ornek)}<small>${esc(o.yazar?.[0]?.tam_adi||"")}</small></blockquote>`).join("")+"</li>").join("")+"</ol>"+
+      (bir.length?`<h3>Birleşik kelimeler</h3>${bir.map(ara).join("")}`:"")+
+      (ata.length?`<h3>Atasözleri ve deyimler</h3>${ata.map(x=>ara(x.madde)).join("")}`:"")+
+      `<div class="dis"><button type="button" data-nav="koken" data-w="${esc(m.madde)}">Kökenini incele</button><button type="button" data-nav="adlar" data-w="${esc(trCap(m.madde))}">Ad olarak bak</button><button type="button" data-nav="ara" data-w="${esc(trCap(m.madde))}">Wikipedia'da ara</button><a href="https://www.nisanyansozluk.com/kelime/${encodeURIComponent(trLow(m.madde))}" target="_blank" rel="noopener">Nişanyan Sözlük ↗</a></div></article>`;
+    }).join("");
+  },
+  async koken(q,mine){
+    const low=trLow(q),cap=trCap(q);
+    const [enR,trR,tdkR]=await Promise.allSettled([
+      wiktParse("en",low),
+      wiktParse("tr",low),
+      tdkFetch(low)
+    ]);
+    if(mine!==run)return;
+    let en=parseWiktionary(enR.value,["Turkish"],"koken");
+    if(!en&&cap!==low)en=parseWiktionary(await wiktParse("en",cap),["Turkish"],"koken");
+    let tr=parseWiktionary(trR.value,["Türkçe","Turkish"],"koken");
+    if(!tr&&cap!==low)tr=parseWiktionary(await wiktParse("tr",cap),["Türkçe","Turkish"],"koken");
+    const tdk=tdkR.value;
+
+    if(!en&&!tr&&!tdk){
+      const sug=[...new Set([...await wiktSearch("tr",low,6),...await wiktSearch("en",low,6)])].slice(0,10);
+      if(mine!==run)return;
+      out.innerHTML=`<article><h2>${esc(low)}</h2><small>Açık sözlüklerde (Wiktionary / TDK) köken kaydı bulunamadı.</small>`+
+        pillList("Benzer kayıtlar",sug,"koken",10)+extLinks(low,"koken")+"</article>";
+      return;
+    }
+
+    const cats=en?.cats||[];
+    const info=analyzeCats(cats);
+    const displayTitle=en?.title||tr?.title||tdk?.[0]?.madde||low;
+    const tdkLisan=tdk?.[0]?.lisan||"";
+
+    const badges=[];
+    if(tdkLisan)badges.push(`<span class="rozet koyu">TDK: ${esc(tdkLisan)}</span>`);
+    info.inherited.forEach(l=>badges.push(`<span class="rozet">Miras: ${esc(l)}</span>`));
+    info.borrowed.forEach(l=>badges.push(`<span class="rozet">Alıntı: ${esc(l)}</span>`));
+    info.derived.filter(l=>!info.inherited.includes(l)&&!info.borrowed.includes(l)).forEach(l=>badges.push(`<span class="rozet">Köken: ${esc(l)}</span>`));
+    info.calques.forEach(l=>badges.push(`<span class="rozet">Öyküntü: ${esc(l)}</span>`));
+    info.roots.forEach(r=>badges.push(`<span class="rozet">${esc(r)}</span>`));
+    info.notes.forEach(n=>badges.push(`<span class="rozet">${esc(n)}</span>`));
+
+    let h=`<article><h2>${esc(displayTitle)}</h2>`;
+    if(en?.seeAlso?.length)h+=`<div class="meta">Bakınız: ${en.seeAlso.slice(0,6).map(w=>`<button type="button" class="ilink" data-nav="koken" data-w="${esc(w)}">${esc(w)}</button>`).join(", ")}</div>`;
+    if(badges.length)h+=`<div class="rozetlar">${badges.join("")}</div>`;
+
+    if(info.chain.length>1){
+      h+=`<div class="kutu"><div class="zincir">${info.chain.map(x=>`<span>${esc(x)}</span>`).join('<span class="ok">←</span>')}</div></div>`;
+    }
+    if(en?.treeLines?.length){
+      h+=`<h3>Köken ağacı</h3><div class="agac">${en.treeLines.slice(0,12).map((l,i)=>`<div class="satir">${i?"└─ ":""}${esc(l)}</div>`).join("")}</div>`;
+    }
+
+    const etyms=[...(en?.etyms||[]),...(tr?.etyms||[])];
+    if(etyms.length){
+      h+=etyms.map((e,i)=>`<h3>${esc(e.title||`Köken ${i+1}`)}${i>=(en?.etyms?.length||0)?" (TR)":""}</h3>${e.html}`).join("");
+    }else if(!tdkLisan){
+      h+=`<p><small>Bu madde için Wiktionary'de ayrıntılı köken metni girilmemiş.</small></p>`;
+    }
+
+    const pron=[...(tr?.pronLines||[]),...(en?.pronLines||[])];
+    const audios=en?.audios||tr?.audios||[];
+    if(pron.length||audios.length){
+      h+=`<h3>Söyleniş</h3><ul>${[...new Set(pron)].slice(0,5).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`+
+        audios.slice(0,1).map(u=>`<audio controls preload="none" src="${esc(safeUrl(u))}"></audio>`).join("");
+    }
+
+    h+=renderTdkSummary(tdk);
+    h+=pillList("Türevler ve bileşikler",[...(en?.derived||[]),...(tr?.derived||[])],"koken",32);
+    h+=pillList("İlgili kelimeler",[...(en?.related||[]),...(tr?.related||[])],"koken",24);
+    h+=pillList("Alt diller / yansımalar",en?.desc||[],"koken",20);
+    h+=pillList("Alternatif yazılışlar",[...(en?.alt||[]),...(tr?.alt||[])],"koken",16);
+    h+=pillList("Eş anlamlılar",[...(en?.syn||[]),...(tr?.syn||[])],"koken",16);
+    h+=(en?.tables||[]).slice(0,2).map(t=>`<details><summary>Çekim tablosu (${esc(t.title)})</summary>${t.html}</details>`).join("");
+    h+=`<span class="not">Kaynak: Wiktionary (CC BY-SA 4.0) ve TDK GTS. Tarihçeli ilk tespit kayıtları için aşağıdaki Nişanyan Sözlük bağlantısını açabilirsin.</span>`;
+    h+=extLinks(displayTitle,"koken")+"</article>";
+    out.innerHTML=h;
+  },
+  async adlar(q,mine){
+    const cap=trCap(q),low=trLow(q);
+    const [enR,trR,tdkR]=await Promise.allSettled([
+      wiktParse("en",cap),
+      wiktParse("tr",cap),
+      tdkFetch(low)
+    ]);
+    if(mine!==run)return;
+    let en=parseWiktionary(enR.value,["Turkish"],"adlar");
+    if(!en&&low!==cap)en=parseWiktionary(await wiktParse("en",low),["Turkish"],"adlar");
+    let tr=parseWiktionary(trR.value,["Türkçe","Turkish"],"adlar");
+    if(!tr&&low!==cap)tr=parseWiktionary(await wiktParse("tr",low),["Türkçe","Turkish"],"adlar");
+    const tdk=tdkR.value;
+
+    const info=analyzeCats(en?.cats||[]);
+    const trProperText=(tr?.properDefs||[]).join(" ");
+    const inferredGender=[];
+    if(!info.genders.length&&en?.properDefs?.length){
+      const pd=en.properDefs.join(" ").toLowerCase();
+      if(/unisex given name/.test(pd))inferredGender.push("Uniseks");
+      else{
+        if(/male given name/.test(pd))inferredGender.push("Erkek");
+        if(/female given name/.test(pd))inferredGender.push("Kadın");
+      }
+    }else if(!info.genders.length&&trProperText){
+      if(/erkek.*(?:ad|isim)|(?:ad|isim).*erkek/i.test(trProperText))inferredGender.push("Erkek");
+      if(/kadın|kız.*(?:ad|isim)|(?:ad|isim).*kız/i.test(trProperText))inferredGender.push("Kadın");
+    }
+    const genders=[...new Set([...info.genders,...inferredGender])];
+    const hasNameRecord=info.isGiven||genders.length>0||/given name|erkek ad|kadın ad|kız ad|kişi ad/i.test(trProperText+(en?.properDefs||[]).join(" "));
+
+    if(!en&&!tr&&!tdk){
+      const sug=[...new Set([...await wiktSearch("en",cap,6),...await wiktSearch("tr",cap,6)])].slice(0,10);
+      if(mine!==run)return;
+      out.innerHTML=`<article><h2>${esc(cap)}</h2><small>Wiktionary veya TDK'da bu ad için kayıt bulunamadı.</small>`+
+        pillList("Benzer kayıtlar",sug,"adlar",10)+
+        `<span class="not">Türkiye nüfus istatistikleri ve il dağılımı için Nişanyan Adlar bağlantısını kullanabilirsin.</span>`+
+        extLinks(cap,"adlar")+"</article>";
+      return;
+    }
+
+    const badges=[];
+    genders.forEach(g=>badges.push(`<span class="rozet koyu">${esc(g)}</span>`));
+    const orig=[...new Set([...info.nameOrigins,...info.inherited,...info.borrowed,...info.derived])];
+    orig.forEach(l=>badges.push(`<span class="rozet">${esc(l)}</span>`));
+    info.roots.forEach(r=>badges.push(`<span class="rozet">${esc(r)}</span>`));
+    info.notes.forEach(n=>badges.push(`<span class="rozet">${esc(n)}</span>`));
+    if(tdk?.[0]?.lisan&&!orig.includes(tdk[0].lisan))badges.push(`<span class="rozet">TDK: ${esc(tdk[0].lisan)}</span>`);
+
+    let h=`<article><h2>${esc(cap)}</h2>`;
+    if(!hasNameRecord)h+=`<div class="meta">Wiktionary'de doğrudan kişi adı kategorisi bulunamadı; mevcut sözlük ve köken kayıtları gösteriliyor.</div>`;
+    if(badges.length)h+=`<div class="rozetlar">${badges.join("")}</div>`;
+
+    if(en?.properDefs?.length){
+      h+=`<h3>Ad tanımı</h3><ol>${en.properDefs.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+    }
+    if(tr?.properDefs?.length){
+      h+=`<h3>Vikisözlük (TR)</h3><ol>${tr.properDefs.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+    }
+
+    const etyms=[...(en?.etyms||[]),...(tr?.etyms||[])];
+    if(etyms.length){
+      h+=etyms.map((e,i)=>`<h3>${esc(e.title||"Köken")}${i>=(en?.etyms?.length||0)?" (TR)":""}</h3>${e.html}`).join("");
+    }
+    if(info.chain.length>1){
+      h+=`<div class="kutu"><div class="zincir">${info.chain.map(x=>`<span>${esc(x)}</span>`).join('<span class="ok">←</span>')}</div></div>`;
+    }
+
+    const pron=[...(tr?.pronLines||[]),...(en?.pronLines||[])];
+    if(pron.length)h+=`<h3>Söyleniş</h3><ul>${[...new Set(pron)].slice(0,4).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`;
+
+    h+=renderTdkSummary(tdk);
+    h+=pillList("İlgili / benzer adlar ve yazımlar",[...(en?.alt||[]),...(en?.related||[]),...(en?.derived||[]),...(tr?.alt||[]),...(tr?.related||[])].filter(w=>trLow(w)!==low),"adlar",28);
+    if(en?.seeAlso?.length)h+=pillList("Bakınız",en.seeAlso,"adlar",10);
+
+    h+=`<div style="margin-top:16px"><button type="button" id="famous">Bu adı taşıyanlar (Wikipedia)</button><div id="famousOut"></div></div>`;
+    h+=`<span class="not">Kaynak: Wiktionary (CC BY-SA 4.0) ve TDK GTS. İl dağılımı, sıklık sırası ve 1923–2022 doğum grafiği açık API'de olmadığından Nişanyan Adlar'da açılır.</span>`;
+    h+=extLinks(cap,"adlar")+"</article>";
+    out.innerHTML=h;
+
+    $("famous").onclick=async()=>{
+      const fOut=$("famousOut");
+      fOut.innerHTML="<small>Aranıyor…</small>";
+      try{
+        const pages=((await wiki("tr","generator=search&gsrlimit=6&gsrsearch="+encodeURIComponent(cap))).query?.pages||[]).sort((a,b)=>a.index-b.index);
+        if(mine!==run)return;
+        fOut.innerHTML=pages.length
+          ?`<ul>${pages.map(p=>`<li><button type="button" class="ilink" data-nav="ara" data-w="${esc(p.title)}">${esc(p.title)}</button></li>`).join("")}</ul>`
+          :"<small>Sonuç bulunamadı.</small>";
+      }catch{fOut.innerHTML="<small>Wikipedia yanıt vermedi.</small>"}
+    };
+  }
+};
+
+async function forms(word,lang,mine){
+  try{
+    const d=await wiktJson("en","action=parse&prop=text&redirects=1&page="+encodeURIComponent(word));
+    if(mine!==run||!d.parse)return;
+    const doc=new DOMParser().parseFromString(d.parse.text,"text/html");
+    const tr={
+      "third-person singular simple present":"geniş zaman (he/she/it)",
+      "present participle":"şimdiki zaman (-ing)",
+      "simple past and past participle":"geçmiş zaman ve 3. hali",
+      "simple past":"geçmiş zaman (2. hali)",
+      "past participle":"3. hali",
+      "third-person singular aorist":"geniş zaman (o)",
+      "definite accusative":"belirtme hali",
+      "plural":"çoğul",
+      "comparative":"karşılaştırma",
+      "superlative":"üstünlük"
+    };
+    const lines=[...doc.querySelectorAll(`.headword[lang="${lang}"]`)].map(e=>{
+      let t=e.closest("p")?.textContent.trim()||"";
+      for(const k in tr)t=t.replaceAll(k,tr[k]);
+      return t;
+    }).filter(Boolean);
+    if(lines.length)out.insertAdjacentHTML("beforeend",`<h3>Kelime biçimleri: ${esc(word)}</h3><ul>`+[...new Set(lines)].map(l=>`<li>${esc(l)}</li>`).join("")+"</ul>");
+  }catch{}
+}
+
+async function go(fromHash=false){
+  const v=$(mode==="ceviri"?"text":"q").value.trim();if(!v)return;
+  const mine=++run;
+  if(!fromHash)setHash(mode,v,false);
+  pushHist(mode,v);
+  say("Bekle…");
+  try{await actions[mode](v,mine)}catch{if(mine===run)say("Servis yanıt vermedi. Bağlantını kontrol edip tekrar dene.")}
+}
+$("f").onsubmit=e=>{e.preventDefault();go()};
+
+/* ---- Hash ile başlatma ve geri/ileri ---- */
+function applyHash(){
+  const raw=location.hash.replace(/^#/,"");
+  if(!raw){show("ara",true);return}
+  const slash=raw.indexOf("/");
+  const m=slash<0?raw:raw.slice(0,slash);
+  let v="";
+  try{v=slash<0?"":decodeURIComponent(raw.slice(slash+1))}catch{v=""}
+  show(MODES.includes(m)?m:"ara",true);
+  if(v){
+    $(mode==="ceviri"?"text":"q").value=v;
+    go(true);
+  }
+}
+window.addEventListener("hashchange",applyHash);
+applyHash();
+</script>
+</body>
+</html>
