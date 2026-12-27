@@ -1,10 +1,10 @@
-# multimotor
+# Heybe
 
 Wikipedia, Wikimedia Commons, Google Translate, TDK Güncel Türkçe Sözlük ve Wiktionary'yi tek ekranda birleştiren sade, tek renk bir araştırma ve sözlük aracı.
 
 Arayüz tek bir `index.html` dosyasından oluşur; yerel sunucu (`server.py`) yalnızca Python standart kütüphanesini kullanır, ek paket veya derleme adımı gerektirmez.
 
-**Canlı sürüm:** [yontha.is-a.dev/multimotor](https://yontha.is-a.dev/multimotor/)  
+**Canlı sürüm:** [yontha.is-a.dev/heybe](https://yontha.is-a.dev/heybe/)  
 *(GitHub Pages statik yayın yaptığı için canlı sürümde `/api/tdk` çalışmaz; TDK sekmesi ve TDK özetleri için `server.py` ile yerelde çalıştırılmalıdır.)*
 
 ## Bölümler
@@ -22,7 +22,7 @@ Arayüz tek bir `index.html` dosyasından oluşur; yerel sunucu (`server.py`) ya
 
 - **Açık / karanlık tema:** Varsayılan olarak sistem temasını izler; elle değiştirildiğinde tarayıcıda (`localStorage`) hatırlanır.
 - **Kapanabilir panel:** Sağ panel daraltılabilir; kapalıyken içerik ortalanır ve sağ üstte panel açma ile tema düğmeleri görünür.
-- **Başa dön ve temizle:** `multimotor` başlığına tıklamak arama geçmişini siler, seçicileri sıfırlar ve varsayılan `Ara` görünümüne döner.
+- **Başa dön ve temizle:** `Heybe` başlığına tıklamak arama geçmişini siler, seçicileri sıfırlar ve varsayılan `Ara` görünümüne döner.
 - **URL hash ve geçmiş:** Aramalar `#koken/çikolata`, `#adlar/Gökçe` gibi hash adresleriyle tutulur; tarayıcının geri/ileri tuşları çalışır. Son aramalar yalnızca tarayıcıda saklanır.
 - **Sekmeler arası geçiş:** Sonuçların altındaki düğmelerle aynı kelimeyi tek tıkla `TDK`, `Köken`, `Adlar` veya `Wikipedia` sekmesinde açabilirsin.
 - **Arama kısayolları:** `/` arama kutusuna odaklanır, `Esc` odaktan çıkar.
@@ -32,8 +32,8 @@ Arayüz tek bir `index.html` dosyasından oluşur; yerel sunucu (`server.py`) ya
 Gereksinim: **Python 3** (ek kütüphane yok).
 
 ```bash
-git clone [https://github.com/yontha/multimotor.git](https://github.com/yontha/multimotor.git)
-cd multimotor
+git clone https://github.com/yontha/heybe.git
+cd heybe
 python3 server.py
 ```
 
@@ -58,7 +58,7 @@ PORT=9000 python3 server.py
 ## Proje yapısı
 
 ```text
-multimotor/
+heybe/
 ├── index.html   # Tek dosyalı arayüz (HTML, CSS, JS)
 ├── server.py    # Ek paketsiz Python yerel sunucu ve /api/tdk aracısı
 └── .gitignore

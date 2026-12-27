@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Heybe</title>
 <script>
-(()=>{try{const t=localStorage.getItem("heybe_theme")||localStorage.getItem("multimotor_theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{document.documentElement.dataset.theme="light"}})();
+(()=>{try{const t=localStorage.getItem("heybe_theme")||localStorage.getItem("heybe_theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{document.documentElement.dataset.theme="light"}})();
 </script>
 <style>
 :root{
@@ -236,7 +236,7 @@ $("themeFab").onclick=toggleTheme;
 try{
   matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>{
     let saved=null;
-    try{saved=localStorage.getItem(THEME_KEY)||localStorage.getItem("multimotor_theme")}catch{}
+    try{saved=localStorage.getItem(THEME_KEY)||localStorage.getItem("heybe_theme")}catch{}
     if(!saved)setTheme(e.matches?"dark":"light",false);
   });
 }catch{}
@@ -253,7 +253,7 @@ function setPanelClosed(closed,focusBtn=false){
 }
 $("navClose").onclick=()=>setPanelClosed(true,true);
 $("navOpen").onclick=()=>setPanelClosed(false,true);
-try{if((localStorage.getItem(PANEL_KEY)??localStorage.getItem("multimotor_panel_kapali"))==="1")setPanelClosed(true)}catch{}
+try{if((localStorage.getItem(PANEL_KEY)??localStorage.getItem("heybe_panel_kapali"))==="1")setPanelClosed(true)}catch{}
 
 const MODES=["ara","resim","ceviri","tdk","koken","adlar"];
 const MODE_LABEL={ara:"Ara",resim:"Resim",ceviri:"Çeviri",tdk:"TDK",koken:"Köken",adlar:"Adlar"};
@@ -346,10 +346,10 @@ const say=t=>out.innerHTML=`<small>${t}</small>`;
 
 /* ---- Geçmiş ---- */
 const HIST_KEY="heybe_hist";
-const loadHist=()=>{try{const raw=localStorage.getItem(HIST_KEY)||localStorage.getItem("multimotor_hist")||"[]";const a=JSON.parse(raw);return Array.isArray(a)?a:[]}catch{return[]}};
+const loadHist=()=>{try{const raw=localStorage.getItem(HIST_KEY)||localStorage.getItem("heybe_hist")||"[]";const a=JSON.parse(raw);return Array.isArray(a)?a:[]}catch{return[]}};
 const saveHist=a=>{try{localStorage.setItem(HIST_KEY,JSON.stringify(a.slice(0,14)))}catch{}};
 function clearHist(){
-  try{localStorage.removeItem(HIST_KEY);localStorage.removeItem("multimotor_hist");localStorage.removeItem("bilgi_hist_v2")}catch{}
+  try{localStorage.removeItem(HIST_KEY);localStorage.removeItem("heybe_hist");localStorage.removeItem("bilgi_hist_v2")}catch{}
   renderHist();
 }
 function pushHist(m,q){
