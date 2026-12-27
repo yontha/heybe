@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""multimotor: yerel sunucu. Ek paket gerekmez."""
+"""Heybe: yerel sunucu. Ek paket gerekmez."""
 import argparse
 import collections
 import json
@@ -105,7 +105,7 @@ class H(BaseHTTPRequestHandler):
             req = urllib.request.Request(
                 "https://sozluk.gov.tr/gts?ara=" + urllib.parse.quote(q),
                 headers={
-                    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) multimotor/2.0",
+                    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Heybe/2.0",
                     "Referer": "https://sozluk.gov.tr/",
                 },
             )
@@ -122,13 +122,13 @@ class H(BaseHTTPRequestHandler):
 
 
 def main():
-    p = argparse.ArgumentParser(description="multimotor yerel sunucusu")
+    p = argparse.ArgumentParser(description="Heybe yerel sunucusu")
     p.add_argument("--host", default="127.0.0.1", help="Dinlenecek adres (varsayılan: 127.0.0.1)")
     p.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8765")), help="Port (varsayılan: 8765)")
     args = p.parse_args()
 
     srv = ReuseServer((args.host, args.port), H)
-    print(f"multimotor → http://{args.host}:{args.port}  (durdurmak için Ctrl+C)")
+    print(f"Heybe → http://{args.host}:{args.port}  (durdurmak için Ctrl+C)")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

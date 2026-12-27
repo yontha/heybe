@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>multimotor</title>
+<title>Heybe</title>
 <script>
-(()=>{try{const t=localStorage.getItem("multimotor_theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{document.documentElement.dataset.theme="light"}})();
+(()=>{try{const t=localStorage.getItem("heybe_theme")||localStorage.getItem("multimotor_theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{document.documentElement.dataset.theme="light"}})();
 </script>
 <style>
 :root{
@@ -182,7 +182,7 @@ th{background:var(--soft)}
 </main>
 <nav id="side" aria-label="Bölümler">
   <div class="nav-top">
-    <button type="button" id="home" class="mark" title="Başa dön ve geçmişi temizle" aria-label="multimotor, başa dön ve geçmişi temizle">multimotor</button>
+    <button type="button" id="home" class="mark" title="Başa dön ve geçmişi temizle" aria-label="Heybe, başa dön ve geçmişi temizle">Heybe</button>
     <button type="button" id="navClose" class="icon-btn" aria-label="Paneli kapat" aria-expanded="true" title="Paneli kapat">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="2" y="2.5" width="12" height="11" rx="1"/>
@@ -211,7 +211,7 @@ const trLow=s=>String(s||"").trim().toLocaleLowerCase("tr");
 const trCap=s=>String(s||"").trim().split(/(\s+|-)/).map(p=>!p||/^\s+$/.test(p)||p==="-"?p:p[0].toLocaleUpperCase("tr")+p.slice(1).toLocaleLowerCase("tr")).join("");
 
 /* ---- Tema ---- */
-const THEME_KEY="multimotor_theme";
+const THEME_KEY="heybe_theme";
 const SUN_SVG='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>';
 const MOON_SVG='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 10.2A5.5 5.5 0 0 1 5.8 2.5a5.5 5.5 0 1 0 7.7 7.7Z"/></svg>';
 function syncThemeUi(){
@@ -236,14 +236,14 @@ $("themeFab").onclick=toggleTheme;
 try{
   matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>{
     let saved=null;
-    try{saved=localStorage.getItem(THEME_KEY)}catch{}
+    try{saved=localStorage.getItem(THEME_KEY)||localStorage.getItem("multimotor_theme")}catch{}
     if(!saved)setTheme(e.matches?"dark":"light",false);
   });
 }catch{}
 syncThemeUi();
 
 /* ---- Panel aç/kapat ---- */
-const PANEL_KEY="multimotor_panel_kapali";
+const PANEL_KEY="heybe_panel_kapali";
 function setPanelClosed(closed,focusBtn=false){
   document.body.classList.toggle("panel-kapali",closed);
   $("navClose").setAttribute("aria-expanded",String(!closed));
@@ -253,7 +253,7 @@ function setPanelClosed(closed,focusBtn=false){
 }
 $("navClose").onclick=()=>setPanelClosed(true,true);
 $("navOpen").onclick=()=>setPanelClosed(false,true);
-try{if(localStorage.getItem(PANEL_KEY)==="1")setPanelClosed(true)}catch{}
+try{if((localStorage.getItem(PANEL_KEY)??localStorage.getItem("multimotor_panel_kapali"))==="1")setPanelClosed(true)}catch{}
 
 const MODES=["ara","resim","ceviri","tdk","koken","adlar"];
 const MODE_LABEL={ara:"Ara",resim:"Resim",ceviri:"Çeviri",tdk:"TDK",koken:"Köken",adlar:"Adlar"};
@@ -345,11 +345,11 @@ let mode="ara",run=0;
 const say=t=>out.innerHTML=`<small>${t}</small>`;
 
 /* ---- Geçmiş ---- */
-const HIST_KEY="multimotor_hist";
-const loadHist=()=>{try{const a=JSON.parse(localStorage.getItem(HIST_KEY)||"[]");return Array.isArray(a)?a:[]}catch{return[]}};
+const HIST_KEY="heybe_hist";
+const loadHist=()=>{try{const raw=localStorage.getItem(HIST_KEY)||localStorage.getItem("multimotor_hist")||"[]";const a=JSON.parse(raw);return Array.isArray(a)?a:[]}catch{return[]}};
 const saveHist=a=>{try{localStorage.setItem(HIST_KEY,JSON.stringify(a.slice(0,14)))}catch{}};
 function clearHist(){
-  try{localStorage.removeItem(HIST_KEY);localStorage.removeItem("bilgi_hist_v2")}catch{}
+  try{localStorage.removeItem(HIST_KEY);localStorage.removeItem("multimotor_hist");localStorage.removeItem("bilgi_hist_v2")}catch{}
   renderHist();
 }
 function pushHist(m,q){
