@@ -136,9 +136,13 @@ th{background:var(--soft)}
   body.panel-kapali main{padding:64px 16px 24px}
   .fab{top:12px;right:12px}
 }
+button.home-fab{position:fixed;top:16px;left:16px;height:32px;display:none;align-items:center;padding:0 6px;background:var(--bg);z-index:20}
+body.panel-kapali button.home-fab{display:flex}
+@media(max-width:600px){button.home-fab{top:12px;left:12px;padding:0 4px}}
 </style>
 </head>
 <body>
+<button type="button" id="homeFab" class="mark home-fab" title="Başa dön ve geçmişi temizle" aria-label="Heybe, başa dön ve geçmişi temizle">Heybe</button>
 <div class="fab">
   <button type="button" id="themeFab" class="icon-btn" aria-label="Temayı değiştir" title="Temayı değiştir"></button>
   <button type="button" id="navOpen" class="icon-btn" aria-label="Paneli aç" aria-expanded="false" title="Paneli aç">
@@ -399,6 +403,7 @@ document.querySelectorAll("nav .nav-links button").forEach(b=>b.onclick=()=>{
   if(next!=="ceviri"&&$("q").value.trim())go();
 });
 
+$("homeFab").onclick=()=>$("home").click();
 $("home").onclick=()=>{
   clearHist();
   $("q").value="";
