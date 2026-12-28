@@ -393,7 +393,7 @@ function show(m,keepHash=false){
   $("rand").hidden=!(m==="koken"||m==="adlar");
   $("go").textContent=c?"Çevir":"Ara";
   $("q").placeholder=PLACEHOLDER[m]||"";
-  out.innerHTML="";
+  out.innerHTML=(m==="tdk"&&IS_STATIC)?`<span class="not">Bir kelime yaz; sonuçlar TDK ve diğer sözlüklerde yeni sekmede açılır.</span>`:"";
   renderHist();
   if(!keepHash)setHash(m,"",true);
 }
