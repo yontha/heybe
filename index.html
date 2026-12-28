@@ -393,7 +393,7 @@ function show(m,keepHash=false){
   $("rand").hidden=!(m==="koken"||m==="adlar");
   $("go").textContent=c?"Çevir":"Ara";
   $("q").placeholder=PLACEHOLDER[m]||"";
-  out.innerHTML=(m==="tdk"&&IS_STATIC)?`<span class="not">Canlı sürümde TDK sonuçları doğrudan çekilmez; bir kelime aradığında TDK, Nişanyan Sözlük ve diğer kaynak bağlantıları açılır.</span>`:"";
+  out.innerHTML="";
   renderHist();
   if(!keepHash)setHash(m,"",true);
 }
@@ -727,10 +727,10 @@ function extLinks(q,modeCtx){
   return `<div class="dis">${jumps}${items.join("")}</div>`;
 }
 
-function renderTdkExternal(q,reason){
+function renderTdkExternal(q,reason=""){
   const low=trLow(q),cap=trCap(q);
   return `<article><h2>${esc(low)}</h2>`+
-    `<p>${esc(reason)}</p>`+
+    (reason?`<p>${esc(reason)}</p>`:"")+
     `<div class="rozetlar">`+
       `<a class="rozet koyu" style="text-decoration:none" href="https://sozluk.gov.tr/?kelime=${encodeURIComponent(low)}" target="_blank" rel="noopener">TDK'da bak ↗</a>`+
       `<a class="rozet" style="text-decoration:none" href="https://www.nisanyansozluk.com/kelime/${encodeURIComponent(low)}" target="_blank" rel="noopener">Nişanyan Sözlük ↗</a>`+
@@ -848,7 +848,7 @@ const actions={
     }
   },
   async tdk(q,mine){
-    if(IS_STATIC){out.innerHTML=renderTdkExternal(q,"Canlı sürümde (GitHub Pages) TDK sonuçları doğrudan çekilemiyor. Kelimeyi aşağıdan kaynaklarda yeni sekmede açabilir veya yerel sunucuyu (python3 server.py) çalıştırabilirsin.");return}
+    if(IS_STATIC){out.innerHTML=renderTdkExternal(q);return}
     const d=await tdkFetch(q);
     if(mine!==run)return;
     if(!d){out.innerHTML=renderTdkExternal(q,"Bu kelime TDK'da bulunamadı veya yerel API yanıt vermedi. Aşağıdan kaynaklarda yeni sekmede bakabilirsin.");return}
