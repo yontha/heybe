@@ -15,7 +15,7 @@
   --mute:#6e6e6e;
   --line:#e2e2e2;
   --soft:#f5f5f5;
-  --hover:#efefef;
+  --hover:#e8e8e8;
   --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23141414' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"]{
@@ -25,7 +25,7 @@
   --mute:#969696;
   --line:#2b2b2b;
   --soft:#1a1a1a;
-  --hover:#222222;
+  --hover:#262626;
   --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23ededed' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;margin:0}
@@ -91,8 +91,8 @@ textarea{width:100%;min-height:140px;resize:vertical;display:block;padding-botto
 .char-count{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--mute);pointer-events:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .swap{display:inline-flex;align-items:center;justify-content:center;width:44px;flex:0 0 44px;padding:0;line-height:1}
 .swap svg{width:16px;height:16px;display:block}
-#go{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:500;padding:9px 18px}
-#go:hover{opacity:.88}
+#go{background:var(--hover);color:var(--fg);border-color:var(--line);font-weight:500;padding:9px 18px}
+#go:hover{border-color:var(--fg);background:var(--soft)}
 
 /* Canlı öneri listesi */
 .suggest{position:absolute;top:100%;left:0;right:0;z-index:30;background:var(--bg);border:1px solid var(--fg);border-top:0;max-height:260px;overflow-y:auto}
@@ -1005,7 +1005,7 @@ const actions={
         (a.orneklerListe||[]).map(o=>`<blockquote>${esc(o.ornek)}<small>${esc(o.yazar?.[0]?.tam_adi||"")}</small></blockquote>`).join("")+"</li>").join("")+"</ol>"+
       (bir.length?`<h3>Birleşik kelimeler</h3>${bir.map(ara).join("")}`:"")+
       (ata.length?`<h3>Atasözleri ve deyimler</h3>${ata.map(x=>ara(x.madde)).join("")}`:"")+
-      `<div class="dis"><button type="button" data-nav="koken" data-w="${esc(m.madde)}">Kökenini incele</button><button type="button" data-nav="adlar" data-w="${esc(trCap(m.madde))}">Ad olarak bak</button><button type="button" data-nav="ara" data-w="${esc(trCap(m.madde))}">Wikipedia'da ara</button><a href="https://sozluk.gov.tr/?kelime=${encodeURIComponent(trLow(m.madde))}" target="_blank" rel="noopener">TDK'da bak ↗</a><a href="https://www.nisanyansozluk.com/kelime/${encodeURIComponent(trLow(m.madde))}" target="_blank" rel="noopener">Nişanyan Sözlük ↗</a></div></article>`;
+      `<div class="dis"><button type="button" data-nav="koken" data-w="${esc(m.madde)}">Kökenini incele</button><button type="button" data-nav="adlar" data-w="${esc(trCap(m.madde))}">Ad olarak bak</button><button type="button" data-nav="ara" data-w="${esc(trCap(m.madde))}">Wikipedia'da ara</button><a href="https://sozluk.gov.tr/?kelime=${encodeURIComponent(trLow(m.madde))}" target="_blank" rel="noopener">TDK'da bak ↗</a><a href="https://www.nisanyansozluk.com/kelime=${encodeURIComponent(trLow(m.madde))}" target="_blank" rel="noopener">Nişanyan Sözlük ↗</a></div></article>`;
     }).join("");
   },
   async koken(q,mine){
