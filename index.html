@@ -822,12 +822,31 @@ const actions={
       }catch{if(m===run)say("Makale alınamadı. Tekrar dene.")}
     });
   },
-  async resim(q,mine){
-    const d=await json("https://commons.wikimedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&generator=search&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url&iiurlwidth=400&gsrsearch="+encodeURIComponent("filetype:bitmap "+q));
+  async resim(q,mine,raw=false){
+    let term=q;
+    if(!raw){
+      try{
+        const td=await json(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=tr&tl=en&dt=t&q=${encodeURIComponent(trLow(q))}`);
+        const en=(td[0]||[]).map(x=>x[0]||"").join("").trim();
+        if(en)term=en;
+      }catch{}
+      if(mine!==run)return;
+    }
+    const fetchImgs=async w=>(await json("https://commons.wikimedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&generator=search&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url&iiurlwidth=400&gsrsearch="+encodeURIComponent("filetype:bitmap "+w))).query?.pages||[];
+    let r=await fetchImgs(term);
     if(mine!==run)return;
-    const r=d.query?.pages||[];
-    if(!r.length)return say("Resim bulunamadı. İngilizce bir kelime dene.");
-    out.innerHTML='<div class="grid">'+r.map(p=>{const i=p.imageinfo[0];return `<a href="${esc(safeUrl(i.descriptionurl))}" target="_blank" rel="noopener"><img src="${esc(safeUrl(i.thumburl))}" alt="${esc(p.title.replace("File:",""))}" loading="lazy"></a>`}).join("")+"</div>";
+    if(!r.length&&term!==q){
+      term=q;
+      r=await fetchImgs(q);
+      if(mine!==run)return;
+    }
+    r=r.filter(x=>x.imageinfo?.[0]?.thumburl).sort((a,b)=>(a.index??0)-(b.index??0));
+    if(!r.length)return say("Resim bulunamadı.");
+    const bar=(!raw&&trLow(term)!==trLow(q))
+      ?`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="not" style="margin:0">${esc(term)}</span><button type="button" class="etiket" id="resimOrig">${esc(q)} olarak ara</button></div>`:"";
+    out.innerHTML=bar+'<div class="grid">'+r.map(x=>{const i=x.imageinfo[0];return `<a href="${esc(safeUrl(i.descriptionurl))}" target="_blank" rel="noopener"><img src="${esc(safeUrl(i.thumburl))}" alt="${esc(x.title.replace("File:",""))}" loading="lazy"></a>`}).join("")+"</div>";
+    const origBtn=$("resimOrig");
+    if(origBtn)origBtn.onclick=()=>{const m=++run;say("Yükleniyor…");actions.resim(q,m,true)};
   },
   async ceviri(text,mine){
     const from=$("from").value,to=$("to").value,t=text.slice(0,1500);
