@@ -393,7 +393,7 @@ function show(m,keepHash=false){
   $("rand").hidden=!(m==="koken"||m==="adlar");
   $("go").textContent=c?"Çevir":"Ara";
   $("q").placeholder=PLACEHOLDER[m]||"";
-  out.innerHTML="";
+  out.innerHTML=(m==="tdk"&&IS_STATIC)?`<span class="not">Canlı sürümde TDK sonuçları doğrudan çekilmez; bir kelime aradığında TDK, Nişanyan Sözlük ve diğer kaynak bağlantıları açılır.</span>`:"";
   renderHist();
   if(!keepHash)setHash(m,"",true);
 }
@@ -451,7 +451,11 @@ document.addEventListener("keydown",e=>{
 /* ---- API yardımcıları ---- */
 const wiki=(lang,p)=>json(`https://${lang}.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&${p}`);
 const wiktJson=(lang,p)=>json(`https://${lang}.wiktionary.org/w/api.php?origin=*&format=json&formatversion=2&${p}`);
-const tdkFetch=async q=>{try{const d=await json("/api/tdk?q="+encodeURIComponent(trLow(q)));return Array.isArray(d)?d:null}catch{return null}};
+const IS_STATIC=location.protocol==="file:"||/(?:^|\.)(?:github\.io|is-a\.dev)$/.test(location.hostname);
+const tdkFetch=async q=>{
+  if(IS_STATIC)return null;
+  try{const d=await json("/api/tdk?q="+encodeURIComponent(trLow(q)));return Array.isArray(d)&&d.length?d:null}catch{return null}
+};
 
 async function wiktParse(lang,title){
   try{
@@ -708,6 +712,7 @@ const pillList=(title,items,navMode,limit=28)=>items.length
 function extLinks(q,modeCtx){
   const low=trLow(q),cap=trCap(q);
   const items=[
+    `<a href="https://sozluk.gov.tr/?kelime=${encodeURIComponent(low)}" target="_blank" rel="noopener">TDK'da bak ↗</a>`,
     `<a href="https://www.nisanyansozluk.com/kelime/${encodeURIComponent(low)}" target="_blank" rel="noopener">Nişanyan Sözlük ↗</a>`,
     `<a href="https://www.nisanyanadlar.com/isim/${encodeURIComponent(cap)}" target="_blank" rel="noopener">Nişanyan Adlar ↗</a>`,
     `<a href="https://ozel.sozluk.gov.tr/" target="_blank" rel="noopener">TDK Özel Sözlükler ↗</a>`,
@@ -716,10 +721,30 @@ function extLinks(q,modeCtx){
   ];
   const jumps=modeCtx==="adlar"
     ?`<button type="button" data-nav="koken" data-w="${esc(low)}">Köken</button><button type="button" data-nav="tdk" data-w="${esc(low)}">TDK</button>`
+    :modeCtx==="tdk"
+    ?`<button type="button" data-nav="koken" data-w="${esc(low)}">Köken</button><button type="button" data-nav="adlar" data-w="${esc(cap)}">Adlar</button><button type="button" data-nav="ara" data-w="${esc(cap)}">Wikipedia</button>`
     :`<button type="button" data-nav="tdk" data-w="${esc(low)}">TDK</button><button type="button" data-nav="adlar" data-w="${esc(cap)}">Adlar</button><button type="button" data-nav="ara" data-w="${esc(cap)}">Wikipedia</button>`;
   return `<div class="dis">${jumps}${items.join("")}</div>`;
 }
 
+function renderTdkExternal(q,reason){
+  const low=trLow(q),cap=trCap(q);
+  return `<article><h2>${esc(low)}</h2>`+
+    `<p>${esc(reason)}</p>`+
+    `<div class="rozetlar">`+
+      `<a class="rozet koyu" style="text-decoration:none" href="https://sozluk.gov.tr/?kelime=${encodeURIComponent(low)}" target="_blank" rel="noopener">TDK'da bak ↗</a>`+
+      `<a class="rozet" style="text-decoration:none" href="https://www.nisanyansozluk.com/kelime/${encodeURIComponent(low)}" target="_blank" rel="noopener">Nişanyan Sözlük ↗</a>`+
+      `<a class="rozet" style="text-decoration:none" href="https://www.nisanyanadlar.com/isim/${encodeURIComponent(cap)}" target="_blank" rel="noopener">Nişanyan Adlar ↗</a>`+
+    `</div>`+
+    `<div class="dis">`+
+      `<button type="button" data-nav="koken" data-w="${esc(low)}">Köken</button>`+
+      `<button type="button" data-nav="adlar" data-w="${esc(cap)}">Adlar</button>`+
+      `<button type="button" data-nav="ara" data-w="${esc(cap)}">Wikipedia</button>`+
+      `<a href="https://ozel.sozluk.gov.tr/" target="_blank" rel="noopener">TDK Özel Sözlükler ↗</a>`+
+      `<a href="https://tr.wiktionary.org/wiki/${encodeURIComponent(low)}" target="_blank" rel="noopener">Vikisözlük (TR) ↗</a>`+
+      `<a href="https://en.wiktionary.org/wiki/${encodeURIComponent(low)}" target="_blank" rel="noopener">Wiktionary (EN) ↗</a>`+
+    `</div></article>`;
+}
 function renderTdkSummary(tdk){
   if(!tdk?.length)return "";
   const m=tdk[0];
@@ -823,9 +848,10 @@ const actions={
     }
   },
   async tdk(q,mine){
+    if(IS_STATIC){out.innerHTML=renderTdkExternal(q,"Canlı sürümde (GitHub Pages) TDK sonuçları doğrudan çekilemiyor. Kelimeyi aşağıdan kaynaklarda yeni sekmede açabilir veya yerel sunucuyu (python3 server.py) çalıştırabilirsin.");return}
     const d=await tdkFetch(q);
     if(mine!==run)return;
-    if(!d)return say("Bu kelime TDK'da bulunamadı.");
+    if(!d){out.innerHTML=renderTdkExternal(q,"Bu kelime TDK'da bulunamadı veya yerel API yanıt vermedi. Aşağıdan kaynaklarda yeni sekmede bakabilirsin.");return}
     const ara=w=>`<button type="button" class="etiket" data-w="${esc(w)}">${esc(w)}</button>`;
     out.innerHTML=d.map(m=>{
       const bir=(m.birlesikler||"").split(",").map(x=>x.trim()).filter(Boolean),ata=m.atasozu||[];
@@ -834,7 +860,7 @@ const actions={
         (a.orneklerListe||[]).map(o=>`<blockquote>${esc(o.ornek)}<small>${esc(o.yazar?.[0]?.tam_adi||"")}</small></blockquote>`).join("")+"</li>").join("")+"</ol>"+
       (bir.length?`<h3>Birleşik kelimeler</h3>${bir.map(ara).join("")}`:"")+
       (ata.length?`<h3>Atasözleri ve deyimler</h3>${ata.map(x=>ara(x.madde)).join("")}`:"")+
-      `<div class="dis"><button type="button" data-nav="koken" data-w="${esc(m.madde)}">Kökenini incele</button><button type="button" data-nav="adlar" data-w="${esc(trCap(m.madde))}">Ad olarak bak</button><button type="button" data-nav="ara" data-w="${esc(trCap(m.madde))}">Wikipedia'da ara</button><a href="https://www.nisanyansozluk.com/kelime/${encodeURIComponent(trLow(m.madde))}" target="_blank" rel="noopener">Nişanyan Sözlük ↗</a></div></article>`;
+      `<div class="dis"><button type="button" data-nav="koken" data-w="${esc(m.madde)}">Kökenini incele</button><button type="button" data-nav="adlar" data-w="${esc(trCap(m.madde))}">Ad olarak bak</button><button type="button" data-nav="ara" data-w="${esc(trCap(m.madde))}">Wikipedia'da ara</button><a href="https://sozluk.gov.tr/?kelime=${encodeURIComponent(trLow(m.madde))}" target="_blank" rel="noopener">TDK'da bak ↗</a><a href="https://www.nisanyansozluk.com/kelime/${encodeURIComponent(trLow(m.madde))}" target="_blank" rel="noopener">Nişanyan Sözlük ↗</a></div></article>`;
     }).join("");
   },
   async koken(q,mine){
