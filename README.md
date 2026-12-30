@@ -1,31 +1,31 @@
 # Heybe
 
-Wikipedia, Wikimedia Commons, Google Translate, TDK Güncel Türkçe Sözlük ve Wiktionary'yi tek ekranda birleştiren sade, tek renk bir araştırma ve sözlük aracı.
+Wikipedia, Wikimedia Commons, Google Translate, TDK Güncel Türkçe Sözlük ve Wiktionary'yi tek ekranda birleştiren sade bir araştırma ve sözlük aracı.
 
 Arayüz tek bir `index.html` dosyasından oluşur; yerel sunucu (`server.py`) yalnızca Python standart kütüphanesini kullanır, ek paket veya derleme adımı gerektirmez.
 
-**Canlı sürüm:** [yontha.is-a.dev/heybe](https://yontha.is-a.dev/heybe/)  
-*(GitHub Pages statik yayın yaptığı için canlı sürümde TDK sonuçları doğrudan çekilmez; TDK sekmesinde bir kelime arandığında TDK, Nişanyan Sözlük, Nişanyan Adlar, TDK Özel Sözlükler, Vikisözlük ve Wiktionary bağlantıları yeni sekmede açılacak şekilde sunulur. Uygulama içi TDK sonuçları ve özetleri için `server.py` ile yerelde çalıştırılabilir.)*
+**Canlı sürüm:** [yontha.tr/heybe](https://yontha.tr/heybe/)  
+*(GitHub Pages statik yayın yaptığı için canlı sürümde TDK sonuçları doğrudan çekilmez; TDK sekmesinde bir kelime arandığında Vikisözlük (TR) önizlemesi ile birlikte TDK, Nişanyan Sözlük, Nişanyan Adlar, TDK Özel Sözlükler, Vikisözlük ve Wiktionary bağlantıları sunulur. Doğrudan TDK GTS sonuçları ve özetleri için `server.py` ile yerelde çalıştırılabilir.)*
 
 ## Bölümler
 
 | Bölüm | Kısayol | Kaynak | Özellikler |
 | :--- | :--- | :--- | :--- |
-| **Ara** | `Alt+1` | Wikipedia (`tr`, `en`, `de`) | Makale arama, katlanabilir başlıklar, giriş metnini tek tıkla çeviriye gönderme |
-| **Resim** | `Alt+2` | Wikimedia Commons | Çok sütunlu görsel arama (lazy loading) |
-| **Çeviri** | `Alt+3` | Google Translate (`tr`, `en`, `de`) | Dil değiştirme (`⇄`), tanımlar, örnek cümleler, tek kelimede Wiktionary biçimleri (ilk 1500 karakter) |
-| **TDK** | `Alt+4` | TDK GTS (`/api/tdk`) · dış bağlantılar | Yerelde anlamlar, örnek alıntılar, birleşik kelimeler ve atasözleri; statik yayında TDK ve diğer sözlük kaynaklarına yeni sekmede doğrudan geçiş |
-| **Köken** | `Alt+5` | Wiktionary (`en`, `tr`) + TDK | Kaynak dil rozetleri, köken zinciri/ağacı, Arapça kök, IPA/sesli telaffuz, türev ve ilgili kelimeler, çekim tabloları, rastgele kelime |
-| **Adlar** | `Alt+6` | Wiktionary (`en`, `tr`) + TDK | Cinsiyet rozeti (`Erkek`, `Kadın`, `Uniseks`), köken ve anlam, benzer adlar, Wikipedia'da adı taşıyanlar, cinsiyet filtreli rastgele ad |
+| **Ara** | `Alt+1` | Wikipedia (`tr`, `en`, `de`) | Canlı arama önerileri, açıklamalı sonuç kartları, katlanabilir başlıklar, giriş metnini tek tıkla çeviriye gönderme |
+| **Resim** | `Alt+2` | Wikimedia Commons | Türkçe sorguyu İngilizceye çevirerek görsel arama (orijinal kelimeyle tekrar arama seçeneği), lazy loading ve klavye destekli lightbox |
+| **Çeviri** | `Alt+3` | Google Translate (`tr`, `en`, `de`) | Dil değiştirme (`⇄`), kopyalama ve sesli okuma (`speechSynthesis`), tanımlar, örnek cümleler, tek kelimede Wiktionary biçimleri (ilk 1500 karakter) |
+| **TDK** | `Alt+4` | TDK GTS (`/api/tdk`) · Vikisözlük (TR) · dış bağlantılar | Canlı öneriler; yerelde anlamlar, örnek alıntılar, birleşik kelimeler ve atasözleri; statik yayında Vikisözlük önizlemesi ve diğer sözlük kaynaklarına yeni sekmede geçiş |
+| **Köken** | `Alt+5` | Wiktionary (`en`, `tr`) + yerelde TDK | Canlı öneriler, kaynak dil rozetleri, köken zinciri/ağacı, Arapça kök, IPA/sesli telaffuz, türev ve ilgili kelimeler, çekim tabloları, rastgele kelime |
+| **Adlar** | `Alt+6` | Wiktionary (`en`, `tr`) + yerelde TDK | Canlı öneriler, cinsiyet rozeti (`Erkek`, `Kadın`, `Uniseks`), köken ve anlam, benzer adlar, Wikipedia'da adı taşıyanlar, cinsiyet filtreli rastgele ad |
 
 ## Arayüz ve kullanım
 
-- **Açık / karanlık tema:** Varsayılan olarak sistem temasını izler; elle değiştirildiğinde tarayıcıda (`localStorage`) hatırlanır.
-- **Kapanabilir panel:** Sağ panel daraltılabilir; kapalıyken içerik ortalanır, sol üstte `Heybe` başlığı ve sağ üstte tema ile panel açma düğmeleri görünür.
-- **Başa dön ve temizle:** `Heybe` başlığına (sağ panelde veya panel kapalıyken sol üstte) tıklamak arama geçmişini siler, seçicileri sıfırlar ve varsayılan `Ara` görünümüne döner.
-- **URL hash ve geçmiş:** Aramalar `#koken/çikolata`, `#adlar/Gökçe` gibi hash adresleriyle tutulur; tarayıcının geri/ileri tuşları çalışır. Son aramalar yalnızca tarayıcıda saklanır.
+- **Ortak tema desteği:** `Otomatik`, `Açık`, `Karanlık`, `Catppuccin`, `Rosé` ve `Amber` temalarını destekler. Varsayılan olarak sistem temasını izler; seçim `localStorage` (`yontha-theme`) üzerinden `yontha.tr` ile ortak hatırlanır.
+- **Kapanabilir panel ve mobil uyum:** Sağ panel daraltılabilir; kapalıyken içerik ortalanır, sol üstte `Heybe` başlığı ve sağ üstte tema ile panel açma düğmeleri görünür. Dar ekranlarda üstte yapışkan tekil gezinme çubuğuna dönüşür.
+- **Başa dön ve temizle:** `Heybe` başlığına tıklamak arama geçmişini siler, seçicileri sıfırlar ve varsayılan `Ara` görünümüne döner.
+- **URL hash, paylaşım ve geçmiş:** Aramalar `#koken/çikolata`, `#adlar/Gökçe` gibi hash adresleriyle tutulur; tarayıcının geri/ileri tuşları ve **Bağlantıyı kopyala** düğmesi çalışır. Son aramalar yalnızca tarayıcıda saklanır.
 - **Sekmeler arası geçiş:** Sonuçların altındaki düğmelerle aynı kelimeyi tek tıkla `TDK`, `Köken`, `Adlar` veya `Wikipedia` sekmesinde açabilirsin.
-- **Arama kısayolları:** `/` arama kutusuna odaklanır, `Esc` odaktan çıkar.
+- **Klavye kısayolları:** `/` arama kutusuna odaklanır, `Alt+1–6` bölüm değiştirir, `Ctrl+Enter` çevirir, `Esc` odaktan/lightbox'tan çıkar, ok tuşları öneriler ve görseller arasında gezer.
 
 ## Kurulum ve çalıştırma
 
@@ -51,7 +51,7 @@ PORT=9000 python3 server.py
 
 ### Yerel uçlar
 
-- `GET /` — `index.html` arayüzünü sunar.
+- `GET /` (ve `GET /index.html`) — `index.html` arayüzünü `Cache-Control: no-cache` başlığıyla sunar.
 - `GET /api/tdk?q=<kelime>` — TDK Güncel Türkçe Sözlük aracısı. En fazla 120 karakterlik sorguları kabul eder; iş parçacığı güvenli **LRU + TTL önbellek** (256 kayıt, 1 saat) kullanır ve `X-Cache: HIT | MISS` başlığı döndürür.
 - `GET /api/health` — Sunucu durumunu ve önbellekteki kayıt sayısını JSON olarak döndürür.
 
